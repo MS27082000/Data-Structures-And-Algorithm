@@ -9,19 +9,34 @@
 
 **Key idea:** An anagram of `p` is a window of length `|p|` with the same letter counts. As the window slides by one, only two letters change: one enters, one leaves. So update the counts in O(1) instead of recounting.
 
-**How the count array works:** Start `need[]` with `+1` per letter of `p`.
-- A letter enters the window → `need[c]--`
-- A letter leaves the window → `need[c]++`
-- All 26 values are `0` → the window is an anagram.
+**Standard sliding window (left, right):**
+```java
+int left = 0;
+for (int right = 0; right < s.length(); right++) {
+    windowCount[s.charAt(right) - 'a']++;              // 1. add right letter
 
-**Dry run (`s = "cbaeb...", p = "abc"`):**
-| i | enters | leaves | window | all zero? |
-|---|---|---|---|---|
-| 0 | c | - | c | no |
-| 1 | b | - | cb | no |
-| 2 | a | - | cba | yes → add 0 |
-| 3 | e | c | bae | no |
-| 4 | b | b | aeb... | no |
+    if (right - left + 1 > p.length()) {               // 2. too big, remove left letter
+        windowCount[s.charAt(left) - 'a']--;
+        left++;
+    }
+
+    if (right - left + 1 == p.length()) {              // 3. right size, compare
+        if (Arrays.equals(pCount, windowCount)) result.add(left);
+    }
+}
+```
+`pCount` = letter counts of `p`. `windowCount` = letter counts of the current window. Equal arrays means anagram, and `left` is the start index.
+
+**Dry run (`s = "cbaebabacd"`, `p = "abc"`):**
+| right | window | anagram? |
+|---|---|---|
+| 0, 1 | c, cb | window too small |
+| 2 | cba | yes → add `left = 0` |
+| 3 | bae | no |
+| 4 | aeb | no |
+| 5 | eba | no |
+| ... | | |
+| 8 | bac | yes → add `left = 6` |
 
 **Complexity:** Time O(26 · n) ≈ O(n). Space O(1).
 (To make it truly O(n), track a `matches` counter instead of scanning 26 values.)
@@ -29,8 +44,8 @@
 **Edge cases:** `|s| < |p|` → empty; overlapping matches (`"abab"`, `"ab"` → 0, 1, 2).
 
 **Interview traps**
-- Check only when the window is full (`i >= k - 1`).
-- The leaving index is `i - k` (not `i - k + 1`).
-- Add `i - k + 1` to the answer (start of window), not `i`.
+- Compare only when the window size equals `p.length()`.
+- Remove the left letter *before* moving `left`.
+- Add `left` (the start of the window) to the answer, not `right`.
 
 **Pattern:** "anagram inside a longer string" → fixed window + count array.

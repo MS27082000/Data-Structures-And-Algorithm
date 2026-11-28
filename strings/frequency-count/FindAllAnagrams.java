@@ -3,26 +3,36 @@ import java.util.*;
 /** Find All Anagrams in a String (LC 438): start indices of p's anagrams in s. */
 public class FindAllAnagrams {
 
-    // Fixed window of size p.length(); keep a count diff. O(n) time, O(1) space
+    // Standard fixed-size sliding window (left, right) with two 26-arrays. O(26 * n) time, O(1) space
     static List<Integer> findAnagrams(String s, String p) {
-        List<Integer> res = new ArrayList<>();
-        if (s.length() < p.length()) return res;
+        List<Integer> result = new ArrayList<>();
+        if (s.length() < p.length()) return result;
 
-        int[] need = new int[26];
-        for (char c : p.toCharArray()) need[c - 'a']++;
-
-        int k = p.length();
-        for (int i = 0; i < s.length(); i++) {
-            need[s.charAt(i) - 'a']--;                       // add right char
-            if (i >= k) need[s.charAt(i - k) - 'a']++;       // drop left char
-            if (i >= k - 1 && allZero(need)) res.add(i - k + 1);
+        int[] pCount = new int[26];
+        int[] windowCount = new int[26];
+        for (char c : p.toCharArray()) {
+            pCount[c - 'a']++;
         }
-        return res;
-    }
 
-    static boolean allZero(int[] a) {
-        for (int x : a) if (x != 0) return false;
-        return true;
+        int left = 0;
+        for (int right = 0; right < s.length(); right++) {
+            // 1. add the new letter on the right
+            windowCount[s.charAt(right) - 'a']++;
+
+            // 2. window became too big, remove the letter on the left
+            if (right - left + 1 > p.length()) {
+                windowCount[s.charAt(left) - 'a']--;
+                left++;
+            }
+
+            // 3. window size is exactly p.length(), compare counts
+            if (right - left + 1 == p.length()) {
+                if (Arrays.equals(pCount, windowCount)) {
+                    result.add(left);   // left is the start index
+                }
+            }
+        }
+        return result;
     }
 
     public static void main(String[] args) {

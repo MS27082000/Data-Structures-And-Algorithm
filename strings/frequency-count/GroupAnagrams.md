@@ -19,11 +19,47 @@
 | nat | ant | ant → [tan, nat] |
 | bat | abt | abt → [bat] |
 
-**Two ways to make the key**
-| Key | Cost per word | Note |
+## Approach 1: sorted string as key
+```java
+for (String s : strs) {
+    char[] arr = s.toCharArray();
+    Arrays.sort(arr);
+    map.computeIfAbsent(new String(arr), k -> new ArrayList<>()).add(s);
+}
+return new ArrayList<>(map.values());
+```
+Simplest. Say this first. Cost per word: O(k log k).
+
+## Approach 2: letter-count string as key (no sorting)
+Two anagrams have the same 26 counts, so the counts can be the key. `"eat"` and `"tea"` both give `1#0#0#0#1#...#1#...`.
+```java
+public List<List<String>> groupAnagrams(String[] strs) {
+    Map<String, List<String>> map = new HashMap<>();
+
+    for (String s : strs) {
+        int[] count = new int[26];
+        for (char c : s.toCharArray()) {
+            count[c - 'a']++;
+        }
+
+        StringBuilder sb = new StringBuilder();
+        for (int num : count) {
+            sb.append(num).append('#');
+        }
+        String key = sb.toString();
+
+        map.computeIfAbsent(key, k -> new ArrayList<>()).add(s);
+    }
+
+    return new ArrayList<>(map.values());
+}
+```
+Cost per word: O(k + 26). Better when words are long. The `#` separator matters: without it, counts `1,11` and `11,1` both look like `111`.
+
+| | Key | Cost per word |
 |---|---|---|
-| Sorted chars | O(k log k) | Simplest, say this first |
-| 26 counts joined with `#` | O(k) | Faster; follow-up answer |
+| 1 | sorted chars | O(k log k) |
+| 2 | 26 counts joined with `#` | O(k) |
 
 **Complexity:** Time O(n · k log k) (or O(n · k) with counts). Space O(n · k).
 
