@@ -3,6 +3,8 @@
 Source: Striver's A2Z DSA Sheet, Greedy Algorithms (14 items). The 9 pure greedy problems are here; the 5 interval problems are in [merge-intervals](../merge-intervals/README.md).
 Active recall: open the link, solve from scratch, then check the notes.
 
+**Start here:** [Greedy patterns and templates](GreedyPatterns.md)
+
 ## What greedy means
 At every step take the choice that looks best **right now** and never reconsider. It works only when the problem has the **greedy-choice property** (a locally best choice is part of some global optimum) and **optimal substructure**.
 
@@ -37,6 +39,8 @@ At every step take the choice that looks best **right now** and never reconsider
 | [Valid Parenthesis Checker (with `*`)](ValidParenthesisChecker.md) | [LC 678](https://leetcode.com/problems/valid-parenthesis-string/) | Track range [lo, hi] of open count | O(n) |
 | [Candy](Candy.md) | [LC 135](https://leetcode.com/problems/candy/) | Two passes, take max | O(n) |
 | [Jump Game II](JumpGameII.md) | [LC 45](https://leetcode.com/problems/jump-game-ii/) | Implicit BFS levels | O(n) |
+| [Video Stitching](VideoStitching.md) (extra, not in the sheet) | [LC 1024](https://leetcode.com/problems/video-stitching/) | Among clips that connect, take the farthest end | O(n log n) |
+| [Minimum Number of Taps](MinimumTaps.md) (extra, not in the sheet) | [LC 1326](https://leetcode.com/problems/minimum-number-of-taps-to-open-to-water-a-garden/) | Taps become intervals, then Video Stitching | O(n log n) |
 
 ## Run any program
 ```
